@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/dashboard", "destination": "/public/dashboard.html" },
+    { "source": "/ficha", "destination": "/public/ficha.html" },
+    { "source": "/admin", "destination": "/public/admin.html" },
+    { "source": "/admin/login", "destination": "/public/admin-login.html" },
+    { "source": "/", "destination": "/public/index.html" }
+  ]
+}

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Neuro Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+.side-logo{padding:18px 16px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,#1a0d00,rgba(245,168,0,.3))}
+.alu-av{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--gd),var(--g));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;border:3px solid var(--g);flex-shrink:0}
+</style>
+</head>
+<body>
+<button class="mb-btn" onclick="toggleSidebar()">☰</button>
+
+<div class="shell">
+  <aside class="side" id="sidebar">
+    <div class="side-logo">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="side-logo-ico" style="background:rgba(245,168,0,.2)">🔐</div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:var(--y)">ADMIN</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.5)">NEURO MONITOR</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:12px 16px;border-bottom:1px solid var(--border)">
+      <div style="font-size:12px;font-weight:600;color:var(--y)">🏫 IF Sertão-PE</div>
+      <div style="font-size:11px;color:var(--tm)">Biohacking da Aprendizagem</div>
+    </div>
+    <nav class="side-nav">
+      <span class="side-nav-title">Admin</span>
+      <a class="active" onclick="showPage('overview')">📊 Visão Geral</a>
+      <a onclick="showPage('alunos')">👥 Alunos</a>
+      <a onclick="showPage('fichas')">📋 Todas as Fichas</a>
+      <a onclick="showPage('alertas')">⚠️ Alertas</a>
+    </nav>
+    <div class="side-bottom">
+      <a href="/">🎓 Portal do Aluno</a>
+      <a onclick="logout()" style="color:#f44336!important">🚪 Sair</a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ===== OVERVIEW ===== -->
+    <div class="page active" id="p-overview">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;margin-bottom:28px" class="ani">
+        <div>
+          <h1 style="font-size:26px;font-weight:800;margin-bottom:4px">📊 Dashboard Geral</h1>
+          <p style="color:var(--tm);font-size:13px">Monitoramento neurocognitivo da turma</p>
+        </div>
+        <button class="btn btn-y" onclick="loadDash()">🔄 Atualizar</button>
+      </div>
+      <div class="g4" style="margin-bottom:18px" id="ov-cards"></div>
+      <div class="g2" style="margin-bottom:18px">
+        <div class="card"><h3 style="font-size:15px;margin-bottom:16px">📈 Evolução Média da Turma</h3><canvas id="ch-ev"></canvas></div>
+        <div class="card"><h3 style="font-size:15px;margin-bottom:16px">🎯 Distribuição de Notas</h3><canvas id="ch-dist"></canvas></div>
+      </div>
+      <div class="g2" style="margin-bottom:18px">
+        <div class="card"><h3 style="font-size:15px;margin-bottom:16px">🧠 Perfil Cognitivo da Turma</h3><canvas id="ch-rad"></canvas></div>
+        <div class="card"><h3 style="font-size:15px;margin-bottom:16px">📊 Média por Categoria</h3><canvas id="ch-cats"></canvas></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:16px">👥 Fichas Enviadas por Semana</h3>
+        <canvas id="ch-engaj" style="max-height:150px"></canvas>
+      </div>
+    </div>
+
+    <!-- ===== ALUNOS ===== -->
+    <div class="page" id="p-alunos">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:24px" class="ani">
+        <div>
+          <h1 style="font-size:24px;font-weight:800;margin-bottom:4px">👥 Alunos</h1>
+          <p style="color:var(--tm);font-size:13px">Gerencie os alunos registrados</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input id="busca-aluno" placeholder="🔍 Buscar..." style="width:200px" oninput="renderAlunosTable()">
+          <button class="btn btn-g" onclick="abrirModalCadastro()">➕ Novo Aluno</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>Aluno</th><th>Matrícula</th><th>Turma</th><th>Fichas</th><th>Média</th><th>Última Ficha</th><th>Ações</th></tr></thead>
+            <tbody id="alunos-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FICHAS ===== -->
+    <div class="page" id="p-fichas">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:24px" class="ani">
+        <div>
+          <h1 style="font-size:24px;font-weight:800;margin-bottom:4px">📋 Todas as Fichas</h1>
+          <p style="color:var(--tm);font-size:13px">Visão completa de todas as fichas enviadas</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <select id="filt-aluno" style="width:180px" onchange="renderFichasTable()"><option value="">Todos os alunos</option></select>
+          <select id="filt-sem" style="width:155px" onchange="renderFichasTable()"><option value="">Todas as semanas</option></select>
+        </div>
+      </div>
+      <div class="card">
+        <div id="fichas-empty" style="display:none;text-align:center;padding:40px;color:var(--tm)"><div style="font-size:40px;margin-bottom:10px">📭</div>Nenhuma ficha encontrada.</div>
+        <div style="overflow-x:auto">
+          <table class="tbl" id="fichas-tbl">
+            <thead><tr><th>Aluno</th><th>Turma</th><th>Semana</th><th>Planej.</th><th>Discip.</th><th>Esforço</th><th>Consol.</th><th>Mindset</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody id="fichas-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ALERTAS ===== -->
+    <div class="page" id="p-alertas">
+      <div style="margin-bottom:24px" class="ani">
+        <h1 style="font-size:24px;font-weight:800;margin-bottom:4px">⚠️ Alertas</h1>
+        <p style="color:var(--tm);font-size:13px">Alunos que precisam de atenção</p>
+      </div>
+      <div id="alertas-body"></div>
+    </div>
+
+    <!-- ===== DETALHE ALUNO ===== -->
+    <div class="page" id="p-detalhe">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px" class="ani">
+        <button class="btn btn-o" style="padding:7px 14px;font-size:12px" onclick="showPage('alunos')">← Alunos</button>
+        <h1 style="font-size:22px;font-weight:800">Perfil do Aluno</h1>
+      </div>
+      <div id="detalhe-body"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL CADASTRO ALUNO -->
+<div id="modal-cadastro" class="overlay" style="display:none" onclick="if(event.target===this)fecharModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="fecharModal()" style="float:right;background:transparent;border:none;color:var(--tm);font-size:20px;cursor:pointer;margin-bottom:8px">✕</button>
+    <h3 id="modal-title" style="margin-bottom:16px">➕ Cadastrar Novo Aluno</h3>
+    <input type="hidden" id="edit-id">
+    <div class="fgroup"><label>Nome Completo *</label><input id="c-nome" placeholder="Ex: Maria Silva"></div>
+    <div class="fgroup"><label>Matrícula *</label><input id="c-mat" placeholder="Ex: 2024001"></div>
+    <div class="fgroup"><label>Senha *</label><input id="c-senha" type="password" placeholder="Mínimo 4 caracteres"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="fgroup"><label>Turma</label><input id="c-turma" placeholder="Ex: INFO 3A"></div>
+      <div class="fgroup"><label>Curso</label><input id="c-curso" placeholder="Ex: Informática"></div>
+    </div>
+    <div id="modal-err" class="alert alert-err" style="display:none"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px">
+      <button class="btn btn-o" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-g" id="modal-btn" onclick="salvarAluno()">✓ Cadastrar</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+let _data = {};
+const _dcharts = {};
+function ddc(id){if(_dcharts[id]){_dcharts[id].destroy();delete _dcharts[id];}}
+
+// ── Auth ──────────────────────────────────────────────────────
+(async()=>{
+  const me = await api('/api/auth/me');
+  if(!me.logado||me.role!=='admin'){window.location.href='/admin/login';return;}
+  loadDash();
+})();
+
+// ── Pages ─────────────────────────────────────────────────────
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.side-nav a').forEach(el=>el.classList.remove('active'));
+  document.getElementById('p-'+p).classList.add('active');
+  const idx={overview:0,alunos:1,fichas:2,alertas:3};
+  const navs=document.querySelectorAll('.side-nav a');
+  if(idx[p]!==undefined)navs[idx[p]]?.classList.add('active');
+  if(window.innerWidth<=768)document.getElementById('sidebar').classList.remove('open');
+  const actions={alunos:renderAlunosTable,fichas:renderFichasTable,alertas:renderAlertas};
+  actions[p]?.();
+}
+
+// ── Dashboard ─────────────────────────────────────────────────
+async function loadDash(){
+  _data = await api('/api/admin/dashboard');
+  renderOverview();
+}
+
+function renderOverview(){
+  const {resumo,por_semana,ranking,fichas} = _data;
+  if(!resumo){return;}
+
+  const cols=['#006837','#00b4d8','#f5a800','#ff7043'];
+  document.getElementById('ov-cards').innerHTML=[
+    {ico:'👥',lbl:'Total de Alunos',val:resumo.total_alunos,sub:'registrados'},
+    {ico:'📋',lbl:'Fichas Enviadas',val:resumo.total_fichas,sub:'no total'},
+    {ico:'⭐',lbl:'Média Geral',val:parseFloat(resumo.media_geral).toFixed(1),sub:'pontos /100'},
+    {ico:'⚠️',lbl:'Sem Ficha (semana)',val:resumo.sem_ficha_semana,sub:'alunos'},
+  ].map((s,i)=>`<div class="scard" style="animation-delay:${i*.08}s;border-top:3px solid ${cols[i]}">
+    <div class="scard-ico" style="background:${cols[i]}22">${s.ico}</div>
+    <div class="scard-val" style="color:${cols[i]}">${s.val}</div>
+    <div class="scard-lbl">${s.lbl}</div>
+    <div style="font-size:11px;color:var(--tm)">${s.sub}</div>
+  </div>`).join('');
+
+  if(!fichas||!fichas.length)return;
+
+  const avg=k=>fichas.reduce((s,f)=>s+f[k],0)/fichas.length;
+
+  // Evolução
+  dc('ev'); _charts['ev']=new Chart(document.getElementById('ch-ev'),{type:'line',
+    data:{labels:por_semana.map(s=>fmtDate(s.semana)),
+      datasets:[{label:'Média',data:por_semana.map(s=>s.media.toFixed(1)),borderColor:'#f5a800',backgroundColor:'rgba(245,168,0,.08)',borderWidth:2.5,pointRadius:4,tension:.3}]},
+    options:CHART_OPTS});
+
+  // Distribuição
+  const fx={'≥90':0,'70-89':0,'50-69':0,'<50':0};
+  fichas.forEach(f=>{if(f.total>=90)fx['≥90']++;else if(f.total>=70)fx['70-89']++;else if(f.total>=50)fx['50-69']++;else fx['<50']++;});
+  dc('dist'); _charts['dist']=new Chart(document.getElementById('ch-dist'),{type:'doughnut',
+    data:{labels:Object.keys(fx),datasets:[{data:Object.values(fx),backgroundColor:['#4caf50','#8bc34a','#f5a800','#ff7043'],borderWidth:0,hoverOffset:6}]},
+    options:{responsive:true,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:'#6b9e7a',font:{family:'DM Sans',size:11},padding:10}}}}});
+
+  // Radar
+  dc('rad'); _charts['rad']=new Chart(document.getElementById('ch-rad'),{type:'radar',
+    data:{labels:['Planejamento','Disciplina','Esforço','Consolidação','Mindset'],
+      datasets:[{label:'Média da Turma',data:[avg('pts_planej'),avg('pts_discip'),avg('pts_esforco'),avg('pts_consol'),avg('pts_mindset')],borderColor:'#f5a800',backgroundColor:'rgba(245,168,0,.2)',borderWidth:2,pointRadius:3}]},
+    options:{responsive:true,plugins:{legend:{labels:{color:'#6b9e7a',font:{size:11}}}},scales:{r:{grid:{color:'rgba(255,255,255,.07)'},pointLabels:{color:'#6b9e7a',font:{size:10}},ticks:{display:false},suggestedMin:0}}}});
+
+  // Cats
+  dc('cats'); _charts['cats']=new Chart(document.getElementById('ch-cats'),{type:'bar',
+    data:{labels:['Planej.','Discip.','Esforço','Consol.','Mindset'],
+      datasets:[{label:'Média',data:[avg('pts_planej'),avg('pts_discip'),avg('pts_esforco'),avg('pts_consol'),avg('pts_mindset')].map(v=>v.toFixed(1)),
+        backgroundColor:['#006837','#1a3a5c','#e85d04','#7b2d8b','#f5a800'],borderRadius:6}]},
+    options:{...CHART_OPTS,plugins:{legend:{display:false}}}});
+
+  // Engajamento
+  dc('engaj'); _charts['engaj']=new Chart(document.getElementById('ch-engaj'),{type:'bar',
+    data:{labels:por_semana.map(s=>fmtDate(s.semana)),
+      datasets:[{label:'Fichas enviadas',data:por_semana.map(s=>s.count),backgroundColor:'rgba(0,104,55,.6)',borderRadius:4}]},
+    options:{...CHART_OPTS,plugins:{legend:{display:false}}}});
+}
+
+// ── Alunos Table ──────────────────────────────────────────────
+function renderAlunosTable(){
+  if(!_data.ranking)return;
+  const q=(document.getElementById('busca-aluno')?.value||'').toLowerCase();
+  const lista=_data.ranking.filter(a=>a.nome.toLowerCase().includes(q)||(a.turma||'').toLowerCase().includes(q));
+  document.getElementById('alunos-body').innerHTML=lista.map((a,i)=>{
+    const sf=scoreLabel(a.media);
+    const med=parseFloat(a.media);
+    const m=i===0&&!q?'🥇':i===1&&!q?'🥈':i===2&&!q?'🥉':'#'+(i+1);
+    return`<tr>
+      <td style="font-family:'Syne',sans-serif;font-weight:800;color:var(--tm)">${m}</td>
+      <td><div style="display:flex;align-items:center;gap:9px">
+        <div style="width:30px;height:30px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;flex-shrink:0">${a.nome[0].toUpperCase()}</div>
+        <div><div style="font-weight:600;font-size:13px">${a.nome}</div></div>
+      </div></td>
+      <td style="color:var(--tm);font-size:12px">${a.matricula||'—'}</td>
+      <td>${a.turma?`<span class="badge" style="background:rgba(0,180,216,.2);color:#00b4d8">${a.turma}</span>`:'<span style="color:var(--tm);font-size:11px">—</span>'}</td>
+      <td>${a.total_fichas}</td>
+      <td><strong style="font-family:'Syne',sans-serif;font-size:15px;color:${sf.color}">${med.toFixed(1)}</strong></td>
+      <td style="color:var(--tm);font-size:12px">${a.ultima_ficha?fmtDate(a.ultima_ficha):'Nunca'}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px">
+        <button class="btn btn-o" style="padding:5px 10px;font-size:11px" onclick="verAluno(${a.id})">Ver →</button>
+        <button class="btn" style="padding:5px 10px;font-size:11px;background:rgba(245,168,0,.1);color:var(--y);border:1px solid rgba(245,168,0,.3)" onclick="abrirModalEdicao(${a.id})">✏️</button>
+        <button class="btn btn-r" style="padding:5px 10px;font-size:11px" onclick="excluirAluno(${a.id},'${a.nome}')">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--tm)">Nenhum aluno encontrado.</td></tr>`;
+
+  // Populate aluno filter for fichas
+  const sel=document.getElementById('filt-aluno');
+  if(sel){const v=sel.value;sel.innerHTML='<option value="">Todos os alunos</option>'+_data.ranking.map(a=>`<option value="${a.id}">${a.nome}</option>`).join('');sel.value=v;}
+}
+
+// ── Fichas Table ──────────────────────────────────────────────
+function renderFichasTable(){
+  if(!_data.fichas)return;
+  let fichas=[..._data.fichas];
+  const fa=document.getElementById('filt-aluno')?.value;
+  const fs=document.getElementById('filt-sem')?.value;
+  if(fa)fichas=fichas.filter(f=>f.aluno_id==fa);
+  if(fs)fichas=fichas.filter(f=>f.semana_inicio===fs);
+  fichas.sort((a,b)=>b.criado_em?.localeCompare(a.criado_em));
+
+  // Semanas filter
+  const sems=[...new Set(_data.fichas.map(f=>f.semana_inicio))].sort().reverse();
+  const selS=document.getElementById('filt-sem');
+  if(selS){const v=selS.value;selS.innerHTML='<option value="">Todas as semanas</option>'+sems.map(s=>`<option value="${s}">${fmtDate(s)}</option>`).join('');selS.value=v;}
+
+  if(!fichas.length){document.getElementById('fichas-empty').style.display='block';document.getElementById('fichas-tbl').style.display='none';return;}
+  document.getElementById('fichas-empty').style.display='none';document.getElementById('fichas-tbl').style.display='table';
+
+  document.getElementById('fichas-body').innerHTML=fichas.map(f=>{
+    const sf=scoreLabel(f.total);
+    return`<tr>
+      <td style="font-weight:600">${f.aluno_nome}</td>
+      <td>${f.turma?`<span class="badge" style="background:rgba(0,180,216,.15);color:#00b4d8;font-size:10px">${f.turma}</span>`:'—'}</td>
+      <td style="color:var(--t2);font-size:12px">${fmtDate(f.semana_inicio)}</td>
+      <td style="color:${f.pts_planej===20?'#4caf50':'var(--tm)'}">${f.pts_planej}/20</td>
+      <td style="color:${f.pts_discip>=15?'#4caf50':'var(--tm)'}">${f.pts_discip}/20</td>
+      <td style="color:${f.pts_esforco>=20?'#f5a800':'var(--tm)'}">${f.pts_esforco}/30</td>
+      <td style="color:${f.pts_consol===20?'#4caf50':'var(--tm)'}">${f.pts_consol}/20</td>
+      <td style="color:${f.pts_mindset===10?'#f5a800':'var(--tm)'}">${f.pts_mindset}/10</td>
+      <td><strong style="font-family:'Syne',sans-serif;font-size:15px;color:${sf.color}">${f.total}</strong></td>
+      <td><span class="badge" style="background:${sf.color}22;color:${sf.color}">${sf.label}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Alertas ───────────────────────────────────────────────────
+function renderAlertas(){
+  if(!_data.sem_ficha)return;
+  const {sem_ficha,fichas,ranking}=_data;
+  let html='';
+  if(sem_ficha.length){
+    html+=`<div class="alert alert-warn" style="margin-bottom:16px"><strong>⚠️ ${sem_ficha.length} aluno(s)</strong> não enviaram ficha esta semana.</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:24px">
+      ${sem_ficha.map(a=>`<div class="card" style="border-left:3px solid #ff7043;padding:16px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <div style="width:34px;height:34px;border-radius:50%;background:rgba(255,112,67,.2);display:flex;align-items:center;justify-content:center;font-weight:800;color:#ff7043;border:2px solid rgba(255,112,67,.4)">${a.nome[0].toUpperCase()}</div>
+          <div><div style="font-weight:600;font-size:13px">${a.nome}</div><div style="font-size:11px;color:var(--tm)">${a.turma||'Sem turma'}</div></div>
+        </div>
+        <button class="btn btn-o" style="width:100%;justify-content:center;font-size:12px;padding:7px" onclick="verAluno(${a.id})">Ver Perfil →</button>
+      </div>`).join('')}
+    </div>`;
+  } else {
+    html+=`<div class="alert alert-ok" style="margin-bottom:20px">✅ Todos os alunos enviaram ficha esta semana!</div>`;
+  }
+
+  if(fichas&&fichas.length){
+    const baixo=ranking.filter(a=>a.total_fichas>=2&&parseFloat(a.media)<50);
+    if(baixo.length){
+      html+=`<h3 style="font-size:15px;margin-bottom:10px;color:#ff7043">📉 Baixo Desempenho (média &lt; 50)</h3>
+      <div class="card" style="margin-bottom:20px"><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Aluno</th><th>Turma</th><th>Média</th><th>Fichas</th><th>Ação</th></tr></thead><tbody>
+        ${baixo.map(a=>`<tr>
+          <td style="font-weight:600">${a.nome}</td>
+          <td>${a.turma||'—'}</td>
+          <td><strong style="color:#ff7043">${parseFloat(a.media).toFixed(1)}</strong></td>
+          <td>${a.total_fichas}</td>
+          <td><button class="btn btn-o" style="padding:5px 10px;font-size:11px" onclick="verAluno(${a.id})">Ver →</button></td>
+        </tr>`).join('')}
+      </tbody></table></div></div>`;
+    }
+  }
+
+  if(!sem_ficha.length&&(!fichas||!fichas.length)){html='<div style="text-align:center;padding:60px;color:var(--tm)"><div style="font-size:48px;margin-bottom:14px">🎉</div><h3>Tudo em ordem!</h3></div>';}
+  document.getElementById('alertas-body').innerHTML=html;
+}
+
+// ── Aluno Detalhe ─────────────────────────────────────────────
+async function verAluno(id){
+  showPage('detalhe');
+  const d=await api(`/api/admin/aluno/${id}`);
+  const {aluno,fichas}=d;
+  const avg=k=>fichas.length?fichas.reduce((s,f)=>s+f[k],0)/fichas.length:0;
+  const media=avg('total');
+
+  let html=`<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <div class="alu-av">${aluno.nome[0].toUpperCase()}</div>
+    <div style="flex:1">
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:4px">${aluno.nome}</h2>
+      <div style="font-size:12px;color:var(--tm);margin-bottom:8px">Matrícula: ${aluno.matricula} • Membro desde ${fmtDate(aluno.criado_em?.split(' ')[0])}</div>
+      ${aluno.turma?`<span class="badge" style="background:rgba(0,180,216,.2);color:#00b4d8">${aluno.turma}</span>`:''} ${aluno.curso?`<span class="badge" style="background:rgba(0,104,55,.2);color:var(--gl);margin-left:6px">${aluno.curso}</span>`:''}
+    </div>
+  </div>`;
+
+  if(!fichas.length){
+    html+=`<div style="text-align:center;padding:50px;background:var(--card);border-radius:var(--r);border:2px dashed var(--border)"><div style="font-size:40px;margin-bottom:10px">📭</div><p style="color:var(--tm)">Nenhuma ficha enviada ainda.</p></div>`;
+    document.getElementById('detalhe-body').innerHTML=html; return;
+  }
+
+  const consist=Math.round(fichas.filter(f=>f.total>=70).length/fichas.length*100);
+  html+=`<div class="g4" style="margin-bottom:18px">
+    ${[{ico:'🗂️',lbl:'Fichas',val:fichas.length,c:'#006837'},{ico:'⭐',lbl:'Média',val:media.toFixed(1),c:'#f5a800'},{ico:'🏆',lbl:'Melhor',val:Math.max(...fichas.map(f=>f.total)),c:'#4caf50'},{ico:'🎯',lbl:'Consist.',val:consist+'%',c:'#00b4d8'}]
+    .map((s,i)=>`<div class="scard" style="animation-delay:${i*.06}s"><div class="scard-ico" style="background:${s.c}22">${s.ico}</div><div class="scard-val" style="color:${s.c}">${s.val}</div><div class="scard-lbl">${s.lbl}</div></div>`).join('')}
+  </div>
+  <div class="g2" style="margin-bottom:18px">
+    <div class="card"><h3 style="font-size:15px;margin-bottom:16px">📈 Evolução</h3><canvas id="dch-ev"></canvas></div>
+    <div class="card"><h3 style="font-size:15px;margin-bottom:16px">🎯 Perfil Cognitivo</h3><canvas id="dch-rad"></canvas></div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <h3 style="font-size:15px;margin-bottom:16px">📊 Desempenho por Categoria</h3>
+    <canvas id="dch-cats" style="max-height:175px"></canvas>
+  </div>
+  <div class="card">
+    <h3 style="font-size:15px;margin-bottom:16px">📋 Histórico</h3>
+    ${[...fichas].reverse().map(f=>{
+      const sf=scoreLabel(f.total);
+      return`<div style="display:grid;grid-template-columns:100px 1fr auto;gap:12px;align-items:center;padding:13px;border-radius:10px;background:rgba(255,255,255,.02);border:1px solid var(--border);margin-bottom:9px">
+        <div><div style="font-size:13px;font-weight:600">${fmtDate(f.semana_inicio)}</div><div style="font-size:11px;color:var(--tm)">${f.assunto||''}</div></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          ${[['P',f.pts_planej,20,'#006837'],['D',f.pts_discip,20,'#1a3a5c'],['E',f.pts_esforco,30,'#e85d04'],['C',f.pts_consol,20,'#7b2d8b'],['M',f.pts_mindset,10,'#f5a800']]
+          .map(([l,p,m,c])=>`<div style="background:${c}22;border:1px solid ${c}44;border-radius:7px;padding:6px 7px;text-align:center"><div style="font-size:9px;color:var(--tm)">${l}</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:${c}">${p}</div><div style="font-size:9px;color:var(--tm)">/${m}</div></div>`).join('')}
+        </div>
+        <div style="text-align:right"><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:${sf.color}">${f.total}</div><div style="font-size:10px;color:var(--tm)">/100</div></div>
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  document.getElementById('detalhe-body').innerHTML=html;
+
+  setTimeout(()=>{
+    ddc('dch-ev');
+    _dcharts['dch-ev']=new Chart(document.getElementById('dch-ev'),{type:'line',
+      data:{labels:fichas.map(f=>fmtDate(f.semana_inicio)),
+        datasets:[{label:'Total',data:fichas.map(f=>f.total),borderColor:'#f5a800',backgroundColor:'rgba(245,168,0,.08)',borderWidth:2.5,pointRadius:4,tension:.3}]},
+      options:CHART_OPTS});
+    ddc('dch-rad');
+    _dcharts['dch-rad']=new Chart(document.getElementById('dch-rad'),{type:'radar',
+      data:{labels:['Planejamento','Disciplina','Esforço','Consolidação','Mindset'],
+        datasets:[{label:'Média',data:[avg('pts_planej'),avg('pts_discip'),avg('pts_esforco'),avg('pts_consol'),avg('pts_mindset')],borderColor:'#006837',backgroundColor:'rgba(0,104,55,.25)',borderWidth:2,pointRadius:3}]},
+      options:{responsive:true,plugins:{legend:{labels:{color:'#6b9e7a',font:{size:11}}}},scales:{r:{grid:{color:'rgba(255,255,255,.07)'},pointLabels:{color:'#6b9e7a',font:{size:10}},ticks:{display:false},suggestedMin:0}}}});
+    ddc('dch-cats');
+    _dcharts['dch-cats']=new Chart(document.getElementById('dch-cats'),{type:'bar',
+      data:{labels:['Planejamento','Disciplina','Esforço','Consolidação','Mindset'],
+        datasets:[{label:'Média',data:[avg('pts_planej'),avg('pts_discip'),avg('pts_esforco'),avg('pts_consol'),avg('pts_mindset')].map(v=>v.toFixed(1)),backgroundColor:['#006837','#1a3a5c','#e85d04','#7b2d8b','#f5a800'],borderRadius:6},{label:'Máximo',data:[20,20,30,20,10],backgroundColor:'rgba(255,255,255,.06)',borderRadius:6}]},
+      options:{...CHART_OPTS}});
+  },120);
+}
+
+// ── CRUD Alunos ───────────────────────────────────────────────
+function abrirModalCadastro(){
+  document.getElementById('modal-title').textContent='➕ Cadastrar Novo Aluno';
+  document.getElementById('edit-id').value='';
+  document.getElementById('modal-btn').textContent='✓ Cadastrar';
+  ['c-nome','c-mat','c-senha','c-turma','c-curso'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('c-mat').disabled=false;
+  document.getElementById('modal-err').style.display='none';
+  document.getElementById('modal-cadastro').style.display='flex';
+}
+
+function abrirModalEdicao(id){
+  const a=_data.ranking.find(x=>x.id===id);
+  if(!a)return;
+  document.getElementById('modal-title').textContent='✏️ Editar Aluno';
+  document.getElementById('edit-id').value=id;
+  document.getElementById('modal-btn').textContent='✓ Salvar';
+  document.getElementById('c-nome').value=a.nome||'';
+  document.getElementById('c-mat').value=a.matricula||'';
+  document.getElementById('c-mat').disabled=true;
+  document.getElementById('c-senha').value='';
+  document.getElementById('c-turma').value=a.turma||'';
+  document.getElementById('c-curso').value=a.curso||'';
+  document.getElementById('modal-err').style.display='none';
+  document.getElementById('modal-cadastro').style.display='flex';
+}
+
+function fecharModal(){document.getElementById('modal-cadastro').style.display='none';}
+
+async function salvarAluno(){
+  const editId=document.getElementById('edit-id').value;
+  const body={
+    nome:document.getElementById('c-nome').value.trim(),
+    matricula:document.getElementById('c-mat').value.trim(),
+    senha:document.getElementById('c-senha').value,
+    turma:document.getElementById('c-turma').value.trim(),
+    curso:document.getElementById('c-curso').value.trim()
+  };
+  const err=document.getElementById('modal-err');
+  err.style.display='none';
+
+  let data;
+  if(editId){
+    data=await api(`/api/admin/alunos/${editId}`,{method:'PUT',body});
+  } else {
+    data=await api('/api/admin/alunos',{method:'POST',body});
+  }
+
+  if(!data.ok){err.textContent='⚠️ '+data.erro;err.style.display='block';return;}
+  fecharModal();
+  toast(editId?'Aluno atualizado!':'Aluno cadastrado!','ok');
+  await loadDash();
+  renderAlunosTable();
+}
+
+async function excluirAluno(id,nome){
+  if(!confirm(`Excluir "${nome}" e todas as fichas? Esta ação não pode ser desfeita.`))return;
+  const data=await api(`/api/admin/alunos/${id}`,{method:'DELETE'});
+  if(data.ok){toast('Aluno excluído.','ok');await loadDash();renderAlunosTable();}
+  else toast('Erro ao excluir.','err');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neuro Monitor — IF Sertão-PE</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<style>
+body{display:flex;flex-direction:column;min-height:100vh;background:
+  radial-gradient(circle at 20% 40%,rgba(0,104,55,.18) 0%,transparent 45%),
+  radial-gradient(circle at 80% 70%,rgba(245,168,0,.08) 0%,transparent 45%),
+  var(--bg)}
+
+/* NAV */
+nav{background:linear-gradient(90deg,var(--gd),var(--g));padding:14px 36px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:3px solid var(--y);box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.nav-brand{display:flex;align-items:center;gap:12px}
+.nav-ico{width:38px;height:38px;background:rgba(255,255,255,.15);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid rgba(255,255,255,.2)}
+
+/* HERO */
+.hero{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.hero-inner{display:grid;grid-template-columns:1fr 420px;gap:60px;align-items:center;max-width:980px;width:100%}
+@media(max-width:768px){.hero-inner{grid-template-columns:1fr;gap:32px;text-align:center}}
+
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(0,104,55,.2);
+  border:1px solid rgba(0,104,55,.4);border-radius:20px;padding:5px 14px;margin-bottom:20px;
+  font-size:12px;color:var(--gl)}
+.hero h1{font-size:clamp(30px,5vw,54px);font-weight:800;line-height:1.1;margin-bottom:16px;
+  background:linear-gradient(135deg,#fff 0%,#a8d5b5 50%,var(--y) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:15px;color:var(--t2);line-height:1.7;margin-bottom:28px}
+
+.stats-row{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:768px){.stats-row{justify-content:center}}
+.stat-pill{background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:12px;padding:14px 20px;text-align:center}
+.stat-pill strong{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--gl);display:block}
+.stat-pill span{font-size:11px;color:var(--tm)}
+
+/* CARD LOGIN */
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:20px;
+  overflow:hidden;box-shadow:var(--shadow);animation:fadeUp .5s ease}
+.login-head{background:linear-gradient(135deg,var(--gd),var(--g));padding:28px 28px 24px;
+  border-bottom:2px solid rgba(255,255,255,.1)}
+.login-body{padding:28px}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.divider span{font-size:11px;color:var(--tm)}
+
+footer{padding:20px;text-align:center;font-size:11px;color:var(--tm);border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-brand">
+    <div class="nav-ico">🧠</div>
+    <div>
+      <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#fff">NEURO MONITOR</div>
+      <div style="font-size:10px;color:rgba(255,255,255,.6)">IF SERTÃO-PE</div>
+    </div>
+  </div>
+  <a href="/admin/login" class="btn btn-y" style="font-size:12px;padding:7px 14px">🔐 Admin</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-tag">🌱 Instituto Federal do Sertão Pernambucano</div>
+      <h1>Biohacking da<br>Aprendizagem</h1>
+      <p class="hero-sub">
+        Monitore seu desempenho cognitivo semanal com base em neurociência.
+        Potencialize foco, memória e motivação com dados reais do seu aprendizado.
+      </p>
+      <div class="stats-row">
+        <div class="stat-pill"><strong>100</strong><span>pontos/semana</span></div>
+        <div class="stat-pill"><strong>5</strong><span>categorias</span></div>
+        <div class="stat-pill"><strong>7</strong><span>estratégias</span></div>
+      </div>
+    </div>
+
+    <div class="login-card">
+      <div class="login-head">
+        <div style="font-size:32px;margin-bottom:8px;animation:float 3s ease-in-out infinite;display:block">🧠</div>
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#fff">Acessar Plataforma</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.65);margin-top:3px">Use sua matrícula e senha</div>
+      </div>
+      <div class="login-body">
+        <div class="fgroup">
+          <label>Matrícula</label>
+          <input id="matricula" type="text" placeholder="Ex: 2024001" autocomplete="username" autofocus>
+        </div>
+        <div class="fgroup">
+          <label>Senha</label>
+          <input id="senha" type="password" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <div id="erro" class="alert alert-err" style="display:none"></div>
+        <button class="btn btn-g" style="width:100%;justify-content:center;padding:12px;margin-top:6px" onclick="fazerLogin()">
+          🚀 Entrar
+        </button>
+        <div class="divider"><span>não tem acesso?</span></div>
+        <p style="font-size:12px;color:var(--tm);text-align:center;line-height:1.6">
+          Seu cadastro é feito pelo professor.<br>
+          Fale com ele para receber sua matrícula e senha.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>Instituto Federal de Educação, Ciência e Tecnologia do Sertão Pernambucano — Biohacking da Aprendizagem</footer>
+
+<script>
+async function fazerLogin() {
+  const matricula = document.getElementById('matricula').value.trim();
+  const senha = document.getElementById('senha').value;
+  const erroEl = document.getElementById('erro');
+  erroEl.style.display = 'none';
+
+  if (!matricula || !senha) {
+    erroEl.textContent = '⚠️ Preencha matrícula e senha.';
+    erroEl.style.display = 'block'; return;
+  }
+
+  const res = await fetch('/api/auth/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ matricula, senha })
+  });
+  const data = await res.json();
+  if (data.ok) {
+    window.location.href = '/dashboard';
+  } else {
+    erroEl.textContent = '⚠️ ' + data.erro;
+    erroEl.style.display = 'block';
+  }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter') fazerLogin(); });
+</script>
+</body>
+</html>

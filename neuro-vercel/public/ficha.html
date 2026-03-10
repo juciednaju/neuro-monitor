@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Ficha — Neuro Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<style>
+.form-layout{display:grid;grid-template-columns:1fr 255px;gap:20px;align-items:start}
+@media(max-width:860px){.form-layout{grid-template-columns:1fr}}
+.score-big{font-family:'Syne',sans-serif;font-size:50px;font-weight:800;line-height:1;text-align:center}
+.result-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px;text-align:center;max-width:500px;width:100%;box-shadow:var(--shadow);animation:fadeUp .5s ease}
+.cat-mini{background:rgba(255,255,255,.03);border-radius:8px;padding:10px 6px;text-align:center;border:1px solid var(--border)}
+</style>
+</head>
+<body>
+<button class="mb-btn" onclick="toggleSidebar()">☰</button>
+
+<!-- APP VIEW -->
+<div id="app-view">
+<div class="shell">
+  <aside class="side" id="sidebar">
+    <div class="side-logo">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="side-logo-ico">🧠</div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff">NEURO MONITOR</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.6)">IF SERTÃO-PE</div>
+        </div>
+      </div>
+    </div>
+    <div class="side-user">
+      <div class="side-av" id="side-av">?</div>
+      <div style="flex:1;min-width:0">
+        <div id="side-nome" style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</div>
+        <div id="side-turma" style="font-size:11px;color:var(--tm)">🎓 Aluno</div>
+      </div>
+    </div>
+    <nav class="side-nav">
+      <span class="side-nav-title">Menu</span>
+      <a href="/dashboard">📊 Meu Dashboard</a>
+      <a class="active" href="/ficha">📝 Nova Ficha Semanal</a>
+    </nav>
+    <div class="side-bottom">
+      <a href="/" onclick="logout();return false" style="color:#f44336!important">🚪 Sair</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div style="margin-bottom:24px" class="ani">
+      <h1 style="font-size:24px;font-weight:800;margin-bottom:4px">📝 Ficha Semanal de Monitoramento</h1>
+      <p id="semana-label" style="color:var(--tm);font-size:13px"></p>
+    </div>
+
+    <div id="ja-enviou" class="alert alert-warn" style="display:none;margin-bottom:20px">
+      ⚠️ Você já enviou a ficha desta semana! Aguarde a próxima semana.
+      <a href="/dashboard" class="btn btn-o" style="margin-left:14px;padding:5px 12px;font-size:12px">Ver Dashboard →</a>
+    </div>
+
+    <div id="form-area">
+      <div class="form-layout">
+        <div>
+          <!-- Steps -->
+          <div class="steps">
+            <div class="step-i active" id="s1-btn" onclick="goStep(1)"><span>🎯</span><span class="step-lbl">Planejamento</span></div>
+            <div class="step-i" id="s2-btn" onclick="goStep(2)"><span>🏛️</span><span class="step-lbl">Ritual de Foco</span></div>
+            <div class="step-i" id="s3-btn" onclick="goStep(3)"><span>⚡</span><span class="step-lbl">Performance</span></div>
+          </div>
+
+          <!-- STEP 1 -->
+          <div class="card" id="s1">
+            <h2 style="font-size:17px;margin-bottom:4px">🎯 Estratégias 1 e 2 — Planejamento e Recompensa</h2>
+            <p style="font-size:12px;color:var(--tm);margin-bottom:20px">Ativa o sistema dopaminérgico. Vale <strong style="color:var(--gl)">20 pontos</strong></p>
+            <div class="fgroup">
+              <label>📚 Assunto do dia / semana</label>
+              <input id="f-assunto" placeholder="Ex: Cálculo Diferencial — Derivadas" oninput="updPrev()">
+            </div>
+            <div class="fgroup">
+              <label>🎯 Este estudo me aproxima de...</label>
+              <input id="f-objetivo" placeholder="Ex: Meu sonho de ser engenheiro" oninput="updPrev()">
+            </div>
+            <div class="fgroup">
+              <label>🏆 Minha Recompensa</label>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px">
+                <div class="rtile" onclick="setReward(this,'chocolate')"><span class="ricon">🍫</span>Chocolate</div>
+                <div class="rtile" onclick="setReward(this,'jogo')"><span class="ricon">🎮</span>Jogo</div>
+                <div class="rtile" onclick="setReward(this,'musica')"><span class="ricon">🎵</span>Música</div>
+                <div class="rtile" onclick="setReward(this,'outro')"><span class="ricon">✨</span>Outro</div>
+              </div>
+              <input id="f-recompensa-outro" placeholder="Qual recompensa?" style="display:none;margin-top:8px" oninput="updPrev()">
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:12px">
+              <button class="btn btn-g" onclick="goStep(2)">Próximo →</button>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="card" id="s2" style="display:none">
+            <h2 style="font-size:17px;margin-bottom:4px">🏛️ Estratégias 3, 4 e 6 — Ritual de Foco</h2>
+            <p style="font-size:12px;color:var(--tm);margin-bottom:20px">Disciplina e Esforço — até <strong style="color:var(--gl)">50 pontos</strong></p>
+
+            <div style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:10px">Disciplina — 20 pts</div>
+            <div class="chtile" id="t-amb" onclick="tog('t-amb','ambiente')" style="margin-bottom:10px">
+              <div class="chbox" id="cb-amb"></div>
+              <div><div style="font-weight:600;font-size:13px">🏠 Ambiente pronto?</div><div style="font-size:11px;color:var(--tm)">Silêncio, organizado, sem distrações</div></div>
+              <span style="margin-left:auto;color:var(--gl);font-size:12px;font-weight:700">+10</span>
+            </div>
+            <div class="chtile" id="t-rit" onclick="tog('t-rit','ritual')" style="margin-bottom:22px">
+              <div class="chbox" id="cb-rit"></div>
+              <div><div style="font-weight:600;font-size:13px">🧘 Ritual de Aquecimento realizado?</div><div style="font-size:11px;color:var(--tm)">Respiração, intenção, postura</div></div>
+              <span style="margin-left:auto;color:var(--gl);font-size:12px;font-weight:700">+10</span>
+            </div>
+
+            <div style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:4px">Janelas de Foco — 10 pts cada</div>
+            <div style="font-size:11px;color:var(--tm);margin-bottom:12px">Blocos de 40 minutos de estudo profundo</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px">
+              <div class="chtile" id="t-j1" onclick="tog('t-j1','janela1')" style="flex-direction:column;text-align:center;padding:18px 8px">
+                <div class="chbox" id="cb-j1" style="margin:0 auto 8px"></div>
+                <div style="font-size:26px" id="j1i">⏱️</div>
+                <div style="font-weight:700;font-size:13px;margin-top:5px">1ª Janela</div>
+                <div style="font-size:11px;color:var(--tm)">40 min</div>
+              </div>
+              <div class="chtile" id="t-j2" onclick="tog('t-j2','janela2')" style="flex-direction:column;text-align:center;padding:18px 8px">
+                <div class="chbox" id="cb-j2" style="margin:0 auto 8px"></div>
+                <div style="font-size:26px" id="j2i">⏱️</div>
+                <div style="font-weight:700;font-size:13px;margin-top:5px">2ª Janela</div>
+                <div style="font-size:11px;color:var(--tm)">40 min</div>
+              </div>
+              <div class="chtile" id="t-j3" onclick="tog('t-j3','janela3')" style="flex-direction:column;text-align:center;padding:18px 8px">
+                <div class="chbox" id="cb-j3" style="margin:0 auto 8px"></div>
+                <div style="font-size:26px" id="j3i">⏱️</div>
+                <div style="font-weight:700;font-size:13px;margin-top:5px">3ª Janela</div>
+                <div style="font-size:11px;color:var(--tm)">40 min</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between">
+              <button class="btn btn-o" onclick="goStep(1)">← Anterior</button>
+              <button class="btn btn-g" onclick="goStep(3)">Próximo →</button>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="card" id="s3" style="display:none">
+            <h2 style="font-size:17px;margin-bottom:4px">⚡ Estratégias 5 e 7 — Performance</h2>
+            <p style="font-size:12px;color:var(--tm);margin-bottom:20px">Consolidação e Mindset — até <strong style="color:var(--gl)">30 pontos</strong></p>
+
+            <div style="padding:16px;border-radius:10px;border:2px solid var(--border);margin-bottom:14px;transition:.2s" id="box-rec">
+              <div class="chtile" id="t-rec" onclick="tog('t-rec','recuperacao');document.getElementById('box-rec').style.borderColor=FD.recuperacao?'#7b2d8b':'var(--border)'" style="border:none;padding:0;background:transparent;margin-bottom:12px">
+                <div class="chbox" id="cb-rec"></div>
+                <div><div style="font-weight:700;font-size:13px">🔗 Recuperação Ativa (Voz alta) — 20 pts</div><div style="font-size:11px;color:var(--tm)">Fortalece sinapses e memória</div></div>
+              </div>
+              <div class="fgroup" style="margin:0">
+                <label>💬 As 3 ideias centrais que você explicou em voz alta</label>
+                <textarea id="f-ideias" rows="4" placeholder="1. Primeira ideia...&#10;2. Segunda ideia...&#10;3. Terceira ideia..." oninput="updPrev()"></textarea>
+              </div>
+            </div>
+
+            <div style="padding:16px;border-radius:10px;border:2px solid var(--border);margin-bottom:18px;transition:.2s" id="box-gent">
+              <div class="chtile" id="t-gent" onclick="tog('t-gent','gentileza');document.getElementById('box-gent').style.borderColor=FD.gentileza?'#f5a800':'var(--border)'" style="border:none;padding:0;background:transparent;margin-bottom:12px">
+                <div class="chbox" id="cb-gent"></div>
+                <div><div style="font-weight:700;font-size:13px">💛 Gentileza Estratégica — 10 pts</div><div style="font-size:11px;color:var(--tm)">Regulação emocional, redução de cortisol</div></div>
+              </div>
+              <div class="fgroup" style="margin:0">
+                <label>🗣️ Frase que você usou para acalmar o cérebro</label>
+                <input id="f-frase" placeholder='"Eu posso aprender isso."' oninput="updPrev()">
+              </div>
+            </div>
+
+            <div class="fgroup">
+              <label>📝 Observações (opcional)</label>
+              <textarea id="f-obs" rows="3" placeholder="Alguma observação sobre a semana..."></textarea>
+            </div>
+
+            <div id="form-err" class="alert alert-err" style="display:none"></div>
+
+            <div style="display:flex;justify-content:space-between;margin-top:4px">
+              <button class="btn btn-o" onclick="goStep(2)">← Anterior</button>
+              <button class="btn btn-y" style="padding:10px 28px" id="btn-enviar" onclick="enviar()">🚀 Enviar Ficha</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="score-preview">
+          <h3 style="font-size:13px;color:var(--t2);margin-bottom:14px">🧮 Preview</h3>
+          <div style="background:rgba(0,104,55,.1);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;margin-bottom:14px">
+            <div class="score-big" id="prev-val" style="color:var(--gl)">0</div>
+            <div style="color:var(--tm);font-size:12px;margin-top:3px">de 100 pts</div>
+            <div class="prog" style="margin-top:10px"><div class="prog-fill" id="prev-bar" style="width:0%;background:var(--g)"></div></div>
+          </div>
+          <div id="prev-cats"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+
+<!-- RESULTADO -->
+<div id="result-view" class="result-screen" style="display:none">
+  <div class="result-card">
+    <div id="res-emoji" style="font-size:58px;margin-bottom:12px">🏆</div>
+    <h2 style="font-size:21px;margin-bottom:6px">Ficha Enviada!</h2>
+    <div id="res-pts" style="font-family:'Syne',sans-serif;font-size:52px;font-weight:800;color:var(--gl);line-height:1">0</div>
+    <div style="color:var(--tm);margin-bottom:26px;font-size:13px">pontos de 100</div>
+    <div id="res-cats" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:26px"></div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a href="/dashboard" class="btn btn-g">📊 Ver Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+// Form data
+const FD = { recompensa: '', ambiente: false, ritual: false, janela1: false, janela2: false, janela3: false, recuperacao: false, gentileza: false };
+let step = 1;
+
+// Init
+(async () => {
+  const me = await api('/api/auth/me');
+  if (!me.logado || me.role !== 'aluno') { window.location.href = '/'; return; }
+  document.getElementById('side-av').textContent = me.nome[0].toUpperCase();
+  document.getElementById('side-nome').textContent = me.nome;
+  const ad = await api('/api/aluno/me');
+  document.getElementById('side-turma').textContent = ad.turma || '🎓 Aluno';
+
+  // Week label
+  const ini = getSemanaAtual();
+  const fim = getSemanaFim(ini);
+  document.getElementById('semana-label').textContent =
+    `Semana de ${fmtDate(ini)} a ${fmtDate(fim)}`;
+
+  // Check if already submitted
+  const { fichas } = await api('/api/aluno/stats');
+  if (fichas && fichas.some(f => f.semana_inicio === ini)) {
+    document.getElementById('ja-enviou').style.display = 'flex';
+    document.getElementById('form-area').style.display = 'none';
+  }
+  updPrev();
+})();
+
+function getSemanaAtual() {
+  const t = new Date(), d = t.getDay(), m = new Date(t);
+  m.setDate(t.getDate() - (d === 0 ? 6 : d - 1));
+  return m.toISOString().split('T')[0];
+}
+function getSemanaFim(ini) {
+  const d = new Date(ini + 'T12:00:00'); d.setDate(d.getDate() + 6); return d.toISOString().split('T')[0];
+}
+
+function goStep(n) {
+  step = n;
+  [1, 2, 3].forEach(i => {
+    document.getElementById('s' + i).style.display = i === n ? 'block' : 'none';
+    const b = document.getElementById('s' + i + '-btn');
+    b.classList.remove('active', 'done');
+    if (i === n) b.classList.add('active');
+    else if (i < n) b.classList.add('done');
+  });
+}
+
+function tog(tileId, key) {
+  const tile = document.getElementById(tileId);
+  const on = tile.classList.toggle('on');
+  FD[key] = on;
+  const cbId = 'cb-' + tileId.split('-')[1];
+  const cb = document.getElementById(cbId);
+  if (cb) cb.textContent = on ? '✓' : '';
+  const icoMap = { 'j1': 'j1i', 'j2': 'j2i', 'j3': 'j3i' };
+  const part = tileId.split('-')[1];
+  if (icoMap[part]) document.getElementById(icoMap[part]).textContent = on ? '✅' : '⏱️';
+  updPrev();
+}
+
+function setReward(el, val) {
+  document.querySelectorAll('.rtile').forEach(e => e.classList.remove('on'));
+  el.classList.add('on');
+  FD.recompensa = val;
+  document.getElementById('f-recompensa-outro').style.display = val === 'outro' ? 'block' : 'none';
+  updPrev();
+}
+
+function calcPts() {
+  const ass = document.getElementById('f-assunto')?.value || '';
+  const obj = document.getElementById('f-objetivo')?.value || '';
+  const ide = document.getElementById('f-ideias')?.value || '';
+  const fra = document.getElementById('f-frase')?.value || '';
+  return {
+    pts_planej: (ass && obj && FD.recompensa) ? 20 : 0,
+    pts_discip: (FD.ambiente ? 10 : 0) + (FD.ritual ? 10 : 0),
+    pts_esforco: (FD.janela1 ? 10 : 0) + (FD.janela2 ? 10 : 0) + (FD.janela3 ? 10 : 0),
+    pts_consol: (FD.recuperacao && ide) ? 20 : 0,
+    pts_mindset: (FD.gentileza && fra) ? 10 : 0
+  };
+}
+
+function updPrev() {
+  const p = calcPts();
+  const total = Object.values(p).reduce((a, b) => a + b, 0);
+  const col = total >= 70 ? 'var(--gl)' : total >= 50 ? 'var(--y)' : '#ff7043';
+  document.getElementById('prev-val').textContent = total;
+  document.getElementById('prev-val').style.color = col;
+  document.getElementById('prev-bar').style.width = total + '%';
+  document.getElementById('prev-bar').style.background = col;
+
+  const cats = [
+    { lbl: 'Planejamento', pts: p.pts_planej, max: 20, c: '#006837' },
+    { lbl: 'Disciplina', pts: p.pts_discip, max: 20, c: '#1a3a5c' },
+    { lbl: 'Esforço', pts: p.pts_esforco, max: 30, c: '#e85d04' },
+    { lbl: 'Consolidação', pts: p.pts_consol, max: 20, c: '#7b2d8b' },
+    { lbl: 'Mindset', pts: p.pts_mindset, max: 10, c: '#f5a800' },
+  ];
+  document.getElementById('prev-cats').innerHTML = cats.map(c => `
+    <div style="margin-bottom:9px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+        <span style="color:var(--tm)">${c.lbl}</span>
+        <span style="color:${c.c};font-weight:700">${c.pts}/${c.max}</span>
+      </div>
+      <div class="prog"><div class="prog-fill" style="width:${(c.pts/c.max)*100}%;background:${c.c}"></div></div>
+    </div>`).join('');
+}
+
+async function enviar() {
+  const btn = document.getElementById('btn-enviar');
+  const errEl = document.getElementById('form-err');
+  btn.disabled = true;
+  btn.textContent = '⏳ Enviando...';
+  errEl.style.display = 'none';
+
+  const body = {
+    assunto: document.getElementById('f-assunto').value.trim(),
+    objetivo: document.getElementById('f-objetivo').value.trim(),
+    recompensa: FD.recompensa,
+    recompensa_outro: document.getElementById('f-recompensa-outro').value.trim(),
+    ambiente: FD.ambiente, ritual: FD.ritual,
+    janela1: FD.janela1, janela2: FD.janela2, janela3: FD.janela3,
+    recuperacao: FD.recuperacao,
+    ideias: document.getElementById('f-ideias').value.trim(),
+    gentileza: FD.gentileza,
+    gentileza_frase: document.getElementById('f-frase').value.trim(),
+    obs: document.getElementById('f-obs').value.trim()
+  };
+
+  const data = await api('/api/aluno/ficha', { method: 'POST', body });
+  if (!data.ok) {
+    errEl.textContent = '⚠️ ' + data.erro;
+    errEl.style.display = 'block';
+    btn.disabled = false; btn.textContent = '🚀 Enviar Ficha';
+    return;
+  }
+
+  // Show result
+  document.getElementById('app-view').style.display = 'none';
+  document.getElementById('result-view').style.display = 'flex';
+  const p = data.pontuacao;
+  const sf = scoreLabel(p.total);
+  document.getElementById('res-emoji').textContent = p.total >= 90 ? '🏆' : p.total >= 70 ? '⭐' : p.total >= 50 ? '📈' : '💪';
+  document.getElementById('res-pts').textContent = p.total;
+  document.getElementById('res-pts').style.color = sf.color;
+  document.getElementById('res-cats').innerHTML = [
+    { l: 'Planej.', v: p.pts_planej, m: 20, c: '#006837' },
+    { l: 'Discip.', v: p.pts_discip, m: 20, c: '#1a3a5c' },
+    { l: 'Esforço', v: p.pts_esforco, m: 30, c: '#e85d04' },
+    { l: 'Consol.', v: p.pts_consol, m: 20, c: '#7b2d8b' },
+    { l: 'Mindset', v: p.pts_mindset, m: 10, c: '#f5a800' },
+  ].map(x => `<div class="cat-mini" style="border-top:3px solid ${x.c}">
+    <div style="font-size:9px;color:var(--tm)">${x.l}</div>
+    <div style="font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:${x.c}">${x.v}</div>
+    <div style="font-size:9px;color:var(--tm)">/${x.m}</div>
+  </div>`).join('');
+}
+</script>
+</body>
+</html>

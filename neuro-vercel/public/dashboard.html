@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Dashboard — Neuro Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<button class="mb-btn" onclick="toggleSidebar()">☰</button>
+
+<div class="shell">
+  <aside class="side" id="sidebar">
+    <div class="side-logo">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="side-logo-ico">🧠</div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff">NEURO MONITOR</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.6)">IF SERTÃO-PE</div>
+        </div>
+      </div>
+    </div>
+    <div class="side-user">
+      <div class="side-av" id="side-av">?</div>
+      <div style="flex:1;min-width:0">
+        <div id="side-nome" style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</div>
+        <div id="side-turma" style="font-size:11px;color:var(--tm)">🎓 Aluno</div>
+      </div>
+    </div>
+    <nav class="side-nav">
+      <span class="side-nav-title">Menu</span>
+      <a class="active" href="/dashboard">📊 Meu Dashboard</a>
+      <a href="/ficha">📝 Nova Ficha Semanal</a>
+    </nav>
+    <div class="side-bottom">
+      <a href="/" onclick="logout();return false" style="color:#f44336!important">🚪 Sair</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;margin-bottom:28px" class="ani">
+      <div>
+        <h1 id="hello" style="font-size:26px;font-weight:800;margin-bottom:4px">Olá! 👋</h1>
+        <p style="color:var(--tm);font-size:14px">Seu desempenho neurocognitivo semanal</p>
+      </div>
+      <a href="/ficha" class="btn btn-g">📝 Nova Ficha</a>
+    </div>
+
+    <!-- Empty state -->
+    <div id="empty" style="display:none;text-align:center;padding:70px 20px;background:var(--card);border-radius:var(--r);border:2px dashed var(--border)">
+      <div style="font-size:56px;margin-bottom:14px">🧠</div>
+      <h2 style="margin-bottom:10px">Nenhuma ficha ainda!</h2>
+      <p style="color:var(--tm);margin-bottom:22px">Preencha sua primeira ficha semanal para ver seus dados aqui.</p>
+      <a href="/ficha" class="btn btn-g" style="padding:12px 28px">📝 Primeira Ficha</a>
+    </div>
+
+    <div id="conteudo">
+      <!-- Stat cards -->
+      <div class="g4" style="margin-bottom:18px" id="stat-cards"></div>
+
+      <!-- Charts row -->
+      <div class="g2" style="margin-bottom:18px">
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:16px">📈 Evolução Semanal</h3>
+          <canvas id="ch-ev"></canvas>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:16px">🎯 Perfil Cognitivo</h3>
+          <canvas id="ch-rad"></canvas>
+        </div>
+      </div>
+
+      <!-- Barras -->
+      <div class="card" style="margin-bottom:18px">
+        <h3 style="font-size:15px;margin-bottom:16px">📊 Categorias — Última ficha vs. Sua Média</h3>
+        <canvas id="ch-bar" style="max-height:180px"></canvas>
+      </div>
+
+      <!-- Histórico -->
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:16px">📋 Histórico de Fichas</h3>
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead><tr>
+              <th>Semana</th><th>Planej.</th><th>Discip.</th><th>Esforço</th><th>Consol.</th><th>Mindset</th><th>Total</th><th>Status</th>
+            </tr></thead>
+            <tbody id="hist-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+(async () => {
+  // Auth check
+  const me = await api('/api/auth/me');
+  if (!me.logado || me.role !== 'aluno') { window.location.href = '/'; return; }
+  document.getElementById('hello').textContent = `Olá, ${me.nome.split(' ')[0]}! 👋`;
+  document.getElementById('side-nome').textContent = me.nome;
+  document.getElementById('side-av').textContent = me.nome[0].toUpperCase();
+
+  const alunoData = await api('/api/aluno/me');
+  document.getElementById('side-turma').textContent = alunoData.turma || '🎓 Aluno';
+
+  const { fichas, stats } = await api('/api/aluno/stats');
+
+  if (!fichas || !fichas.length) {
+    document.getElementById('empty').style.display = 'block';
+    document.getElementById('conteudo').style.display = 'none';
+    return;
+  }
+  document.getElementById('empty').style.display = 'none';
+  document.getElementById('conteudo').style.display = 'block';
+
+  // Stat cards
+  const cols = ['#006837','#f5a800','#4caf50','#00b4d8'];
+  const items = [
+    { ico: '🗂️', lbl: 'Fichas Enviadas', val: stats.total_fichas },
+    { ico: '⭐', lbl: 'Média Geral', val: stats.media_geral.toFixed(1) },
+    { ico: '🏆', lbl: 'Melhor Pontuação', val: stats.melhor },
+    { ico: '🎯', lbl: 'Acima de 70 pts', val: stats.consistencia + '%' },
+  ];
+  document.getElementById('stat-cards').innerHTML = items.map((s, i) => `
+    <div class="scard" style="animation-delay:${i*.08}s;border-top:3px solid ${cols[i]}">
+      <div class="scard-ico" style="background:${cols[i]}22">${s.ico}</div>
+      <div class="scard-val" style="color:${cols[i]}">${s.val}</div>
+      <div class="scard-lbl">${s.lbl}</div>
+    </div>`).join('');
+
+  // Evolução
+  dc('ev');
+  _charts['ev'] = new Chart(document.getElementById('ch-ev'), {
+    type: 'line',
+    data: {
+      labels: stats.evolucao.map(e => fmtDate(e.semana)),
+      datasets: [
+        { label: 'Total', data: stats.evolucao.map(e => e.total), borderColor: '#f5a800', backgroundColor: 'rgba(245,168,0,.08)', borderWidth: 2.5, pointRadius: 4, tension: .3 },
+        { label: 'Esforço', data: stats.evolucao.map(e => e.pts_esforco), borderColor: '#e85d04', borderWidth: 1.5, pointRadius: 2, tension: .3, borderDash: [4, 4] }
+      ]
+    }, options: CHART_OPTS
+  });
+
+  // Radar
+  dc('rad');
+  _charts['rad'] = new Chart(document.getElementById('ch-rad'), {
+    type: 'radar',
+    data: {
+      labels: ['Planejamento', 'Disciplina', 'Esforço', 'Consolidação', 'Mindset'],
+      datasets: [{ label: 'Sua média', data: [stats.media_cats.planej, stats.media_cats.discip, stats.media_cats.esforco, stats.media_cats.consol, stats.media_cats.mindset], borderColor: '#006837', backgroundColor: 'rgba(0,104,55,.25)', borderWidth: 2, pointRadius: 3 }]
+    },
+    options: { responsive: true, plugins: { legend: { labels: { color: '#6b9e7a', font: { size: 11 } } } }, scales: { r: { grid: { color: 'rgba(255,255,255,.07)' }, pointLabels: { color: '#6b9e7a', font: { size: 10 } }, ticks: { display: false }, suggestedMin: 0 } } }
+  });
+
+  // Barras
+  const uf = fichas[fichas.length - 1];
+  dc('bar');
+  _charts['bar'] = new Chart(document.getElementById('ch-bar'), {
+    type: 'bar',
+    data: {
+      labels: ['Planejamento', 'Disciplina', 'Esforço', 'Consolidação', 'Mindset'],
+      datasets: [
+        { label: 'Última ficha', data: [uf.pts_planej, uf.pts_discip, uf.pts_esforco, uf.pts_consol, uf.pts_mindset], backgroundColor: ['#006837', '#1a3a5c', '#e85d04', '#7b2d8b', '#f5a800'], borderRadius: 6 },
+        { label: 'Sua média', data: [stats.media_cats.planej, stats.media_cats.discip, stats.media_cats.esforco, stats.media_cats.consol, stats.media_cats.mindset].map(v => v.toFixed(1)), backgroundColor: 'rgba(255,255,255,.07)', borderRadius: 6 }
+      ]
+    }, options: { ...CHART_OPTS, plugins: { legend: { labels: { color: '#6b9e7a', font: { size: 11 } } } } }
+  });
+
+  // Histórico
+  document.getElementById('hist-body').innerHTML = [...fichas].reverse().map(f => {
+    const sf = scoreLabel(f.total);
+    return `<tr>
+      <td style="color:var(--t2)">${fmtDate(f.semana_inicio)}</td>
+      <td style="color:${f.pts_planej===20?'#4caf50':'var(--tm)'}">${f.pts_planej}/20</td>
+      <td style="color:${f.pts_discip>=15?'#4caf50':'var(--tm)'}">${f.pts_discip}/20</td>
+      <td style="color:${f.pts_esforco>=20?'#f5a800':'var(--tm)'}">${f.pts_esforco}/30</td>
+      <td style="color:${f.pts_consol===20?'#4caf50':'var(--tm)'}">${f.pts_consol}/20</td>
+      <td style="color:${f.pts_mindset===10?'#f5a800':'var(--tm)'}">${f.pts_mindset}/10</td>
+      <td><strong style="font-family:'Syne',sans-serif;font-size:16px;color:${sf.color}">${f.total}</strong></td>
+      <td><span class="badge" style="background:${sf.color}22;color:${sf.color}">${sf.label}</span></td>
+    </tr>`;
+  }).join('');
+})();
+</script>
+</body>
+</html>
